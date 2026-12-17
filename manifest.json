@@ -1,0 +1,10 @@
+{
+  "name": "Control Diario de Carretillas",
+  "short_name": "Carretillas",
+  "description": "Inspección pre-uso, control de horómetros y partes PDF de carretillas elevadoras.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#161b22",
+  "theme_color": "#0f172a",
+  "orientation": "portrait"
+}

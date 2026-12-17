@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Control Diario de Carretillas" />
+  <title>Control Diario de Carretillas</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="container">
+    <!-- PANTALLA 1: BIENVENIDA -->
+    <section class="card welcome" id="welcome">
+      <div class="brand-mark" aria-hidden="true">
+        <div class="forklift-icon">▰</div>
+        <div class="check-badge">✓</div>
+      </div>
+      <p class="eyebrow">SEGURIDAD · ALMACÉN</p>
+      <h1>CONTROL DIARIO<br /><span>DE CARRETILLAS</span></h1>
+      <p class="subtitle">Inspección pre-uso, registro de horómetros, control de incidencias y parte oficial en PDF.</p>
+      <button id="enter" class="btn-primary">ENTRAR</button>
+    </section>
+
+    <!-- PANTALLA 2: LOGIN -->
+    <section class="card hidden" id="login">
+      <button id="back" class="btn-link">← Volver</button>
+      <p class="eyebrow">ACCESO DE PERSONAL</p>
+      <h2>Identificación</h2>
+
+      <label for="user-select">Selecciona tu usuario</label>
+      <select id="user-select">
+        <option value="">Cargando usuarios...</option>
+      </select>
+
+      <label for="pin">PIN personal (4 dígitos)</label>
+      <input type="password" id="pin" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" />
+
+      <div id="message" class="alert-box hidden"></div>
+
+      <button id="btn-login" class="btn-primary">Continuar</button>
+      <p class="hint">Conexión segura con validación de turnos y auditoría en servidor.</p>
+    </section>
+
+    <!-- PANTALLA 3: PANEL PRINCIPAL -->
+    <section class="card card-wide hidden" id="dashboard">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="user-role-badge">OPERARIO</p>
+          <h2 id="user-name-title">Usuario</h2>
+        </div>
+        <button id="btn-logout" class="btn-secondary">Salir</button>
+      </header>
+
+      <nav class="tabs" id="nav-tabs">
+        <button class="tab active" data-tab="tab-inspeccion">Nueva Inspección</button>
+        <button class="tab" data-tab="tab-flota">Estado Flota</button>
+        <button class="tab hidden" data-tab="tab-incidencias" id="nav-incidencias">Incidencias / Liberar</button>
+        <button class="tab" data-tab="tab-documentos">Documentación</button>
+        <button class="tab hidden" data-tab="tab-admin" id="nav-admin">Administración</button>
+      </nav>
+
+      <div id="dash-alert" class="alert-box hidden"></div>
+
+      <!-- TAB 1: FORMULARIO DE INSPECCIÓN DIARIA -->
+      <div class="tab-panel" id="tab-inspeccion">
+        <form id="inspection-form">
+          <div class="grid-2">
+            <div>
+              <label for="forklift-select">Carretilla a inspeccionar</label>
+              <select id="forklift-select" required></select>
+            </div>
+            <div>
+              <label for="shift-select">Turno actual</label>
+              <select id="shift-select" required>
+                <option value="MAÑANA">Mañana (06:00 - 14:00)</option>
+                <option value="TARDE">Tarde (14:00 - 22:00)</option>
+                <option value="NOCHE">Noche (22:00 - 06:00)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="horometro-input">Lectura actual del horómetro (horas)</label>
+              <input type="number" id="horometro-input" step="0.1" min="0" required placeholder="Ej. 1245.5" />
+              <small id="horometro-prev-hint" class="hint"></small>
+            </div>
+            <div id="rectify-box" class="hidden">
+              <label for="rectify-id">ID Inspección a rectificar (opcional, solo Admin/Mant.)</label>
+              <input type="text" id="rectify-id" placeholder="INSP-2026..." />
+            </div>
+          </div>
+
+          <h3>Checklist obligatorio pre-uso</h3>
+          <p class="hint">Los puntos marcados como <strong>CRÍTICO</strong> bloquean automáticamente la carretilla si se marcan en <strong>MAL</strong>.</p>
+          <div id="checklist-container" class="checklist"></div>
+
+          <label for="obs-input">Observaciones generales</label>
+          <textarea id="obs-input" rows="3" placeholder="Indica cualquier anomalía, ruido, fuga o comentario adicional..."></textarea>
+
+          <button type="submit" id="btn-submit-insp" class="btn-primary">Registrar Inspección y Generar PDF</button>
+        </form>
+      </div>
+
+      <!-- TAB 2: ESTADO DE LA FLOTA -->
+      <div class="tab-panel hidden" id="tab-flota">
+        <h3>Situación actual de carretillas</h3>
+        <div id="fleet-list" class="list-cards"></div>
+      </div>
+
+      <!-- TAB 3: INCIDENCIAS Y LIBERACIÓN (ADMIN / MANTENIMIENTO) -->
+      <div class="tab-panel hidden" id="tab-incidencias">
+        <h3>Incidencias abiertas y liberación de equipos</h3>
+        <div id="incidents-list" class="list-cards"></div>
+      </div>
+
+      <!-- TAB 4: DOCUMENTOS DE MÁQUINAS -->
+      <div class="tab-panel hidden" id="tab-documentos">
+        <h3>Manuales y fichas de seguridad autorizadas</h3>
+        <div id="docs-list" class="list-cards"></div>
+      </div>
+
+      <!-- TAB 5: ADMINISTRACIÓN DE USUARIOS -->
+      <div class="tab-panel hidden" id="tab-admin">
+        <h3>Alta de trabajador / Asignación de PIN</h3>
+        <form id="new-user-form" class="grid-2">
+          <div>
+            <label for="new-user-id">ID Trabajador</label>
+            <input type="text" id="new-user-id" placeholder="Ej. TRB-04" required />
+          </div>
+          <div>
+            <label for="new-user-name">Nombre completo</label>
+            <input type="text" id="new-user-name" placeholder="Nombre y apellidos" required />
+          </div>
+          <div>
+            <label for="new-user-role">Rol</label>
+            <select id="new-user-role">
+              <option value="trabajador">Trabajador (Operario)</option>
+              <option value="mantenimiento">Mantenimiento</option>
+              <option value="administracion">Administración</option>
+            </select>
+          </div>
+          <div>
+            <label for="new-user-pin">PIN inicial (4 dígitos)</label>
+            <input type="password" id="new-user-pin" inputmode="numeric" maxlength="4" placeholder="••••" required />
+          </div>
+          <div class="full-col">
+            <button type="submit" class="btn-primary">Guardar Trabajador</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
